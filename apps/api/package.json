@@ -1,0 +1,40 @@
+{
+  "name": "@otticina-folio/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_ENV=development node --conditions=source --import tsx --watch src/server.ts",
+    "dev:worker": "node --conditions=source --import tsx src/worker.ts",
+    "dev:import": "node --conditions=source --import tsx src/import.ts",
+    "test": "node --conditions=source --import tsx --test 'test/**/*.test.ts'",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
+    "start:import": "node dist/import.js"
+  },
+  "dependencies": {
+    "@fastify/autoload": "^6.6.0",
+    "@fastify/csrf-protection": "^8.0.2",
+    "@fastify/secure-session": "^8.4.2",
+    "@fastify/sensible": "^6.0.8",
+    "better-sqlite3": "^13.2.0",
+    "fastify": "^5.12.8",
+    "fastify-plugin": "^6.0.1",
+    "feedsmith": "^3.1.0",
+    "kysely": "^0.29.9",
+    "sanitize-html": "^2.17.0"
+  },
+  "devDependencies": {
+    "@fastify/type-provider-json-schema-to-ts": "^5.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/sanitize-html": "^2.16.0"
+  },
+  "imports": {
+    "#app/*.js": {
+      "types": "./src/*.ts",
+      "source": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  }
+}

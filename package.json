@@ -1,0 +1,38 @@
+{
+  "name": "otticina-folio",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@otticina-folio/api",
+    "dev:web": "npm run dev --workspace=@otticina-folio/web",
+    "dev:worker": "npm run dev:worker --workspace=@otticina-folio/api",
+    "dev:import": "npm run dev:import --workspace=@otticina-folio/api --",
+    "lint": "eslint . && tsc --noEmit",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "test": "npm run test --workspace=@otticina-folio/api",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run build --workspace=@otticina-folio/api",
+    "build:web": "npm run build --workspace=@otticina-folio/web",
+    "typecheck": "tsc -b",
+    "start:api": "npm run start --workspace=@otticina-folio/api",
+    "start:worker": "npm run start:worker --workspace=@otticina-folio/api",
+    "start:import": "npm run start:import --workspace=@otticina-folio/api --"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
