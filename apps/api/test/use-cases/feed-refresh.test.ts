@@ -61,6 +61,90 @@ describe('refresh', () => {
     assert.equal(repository.recordFetchFailure.mock.callCount(), 0)
   })
 
+  test('XML宣言の文字コードをHTTPヘッダより優先し，文字がチャンクで分割されてたShift_JISのXMLをデコードできる', async (t) => {
+    // GIVEN
+    const repository = createTestRepository(t)
+    const bytes = Buffer.concat([
+      Buffer.from('<?xml version="1.0" encoding="Shift_JIS"?><rss><channel><title>'),
+      // "日本語"
+      Buffer.from([0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea]),
+      Buffer.from('</title></channel></rss>'),
+    ])
+    const split = bytes.indexOf(0x93) + 1
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes.subarray(0, split))
+        controller.enqueue(bytes.subarray(split))
+        controller.close()
+      },
+    })
+    const usecase = createFeedRefreshUseCases(
+      repository,
+      async () => new Response(stream, { headers: { 'Content-Type': 'text/xml; charset=utf-8' } }),
+    )
+
+    // WHEN
+    await usecase.refresh(feed)
+
+    // THEN
+    assert.equal(repository.saveFetchedFeed.mock.calls[0].arguments[1].title, '日本語')
+    assert.equal(repository.recordFetchFailure.mock.callCount(), 0)
+  })
+
+  test('XML宣言に文字コードがなければHTTPヘッダのcharsetを使う', async (t) => {
+    // GIVEN
+    const repository = createTestRepository(t)
+    const bytes = Buffer.concat([
+      Buffer.from('<?xml version="1.0"?><rss><channel><title>'),
+      // "日本語"
+      Buffer.from([0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea]),
+      Buffer.from('</title></channel></rss>'),
+    ])
+    const usecase = createFeedRefreshUseCases(
+      repository,
+      async () =>
+        new Response(bytes, { headers: { 'Content-Type': 'text/xml; charset="Shift_JIS"' } }),
+    )
+
+    // WHEN
+    await usecase.refresh(feed)
+
+    // THEN
+    assert.equal(repository.saveFetchedFeed.mock.calls[0].arguments[1].title, '日本語')
+    assert.equal(repository.recordFetchFailure.mock.callCount(), 0)
+  })
+
+  test('BOM付きUTF-16LEのXML宣言を読み取って本文をデコードする', async (t) => {
+    // GIVEN
+    const repository = createTestRepository(t)
+    const xml = '<?xml version="1.0" encoding="UTF-16"?>' + rss.replace('Example', '日本語')
+    const bytes = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(xml, 'utf16le')])
+    const usecase = createFeedRefreshUseCases(repository, async () => new Response(bytes))
+
+    // WHEN
+    await usecase.refresh(feed)
+
+    // THEN
+    assert.equal(repository.saveFetchedFeed.mock.calls[0].arguments[1].title, '日本語')
+    assert.equal(repository.recordFetchFailure.mock.callCount(), 0)
+  })
+
+  test('対応していない文字コードを指定されたら取得失敗として記録する', async (t) => {
+    // GIVEN
+    const repository = createTestRepository(t)
+    const usecase = createFeedRefreshUseCases(
+      repository,
+      async () => new Response('<?xml version="1.0" encoding="unknown-encoding"?>' + rss),
+    )
+
+    // WHEN
+    await usecase.refresh(feed)
+
+    // THEN
+    assert.equal(repository.saveFetchedFeed.mock.callCount(), 0)
+    assert.equal(repository.recordFetchFailure.mock.callCount(), 1)
+  })
+
   test('HTTPエラーを記録し，記事を保存しない', async (t) => {
     // GIVEN
     const repository = createTestRepository(t)
