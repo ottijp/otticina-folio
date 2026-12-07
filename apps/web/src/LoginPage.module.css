@@ -1,0 +1,25 @@
+.root {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-lg);
+}
+.content {
+  width: min(100%, 400px);
+}
+.title {
+  margin-bottom: var(--space-xl);
+  text-align: center;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  width: min(100%, 400px);
+}
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  margin-block: var(--space-sm);
+}

@@ -1,0 +1,73 @@
+.root {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.error {
+  background: var(--color-base-shift);
+  color: var(--color-danger);
+  padding: var(--space-sm);
+}
+.organize {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 800px);
+  height: auto;
+  margin: 0 auto;
+  padding: var(--space-xl);
+  gap: var(--space-md);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.addError {
+  color: var(--color-danger);
+}
+.feedFilters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.count {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.organizeFeeds {
+  padding: 0;
+  list-style: none;
+}
+.organizeFeeds li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.organizeFeeds li > div {
+  min-width: 0;
+}
+.feedUrl {
+  overflow-wrap: anywhere;
+  color: var(--color-text-shift);
+  font-size: var(--text-xs);
+}
+.feedError {
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+.category {
+  font-size: var(--text-xs);
+}
+.feedTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.feedTitle a {
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}

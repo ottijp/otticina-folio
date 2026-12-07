@@ -15,7 +15,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "test": "npm run test --workspace=@otticina-folio/api",
+    "test": "npm run test --workspace=@otticina-folio/api && npm run test --workspace=@otticina-folio/web",
     "build": "npm run build:api && npm run build:web",
     "build:api": "npm run build --workspace=@otticina-folio/api",
     "build:web": "npm run build --workspace=@otticina-folio/web",

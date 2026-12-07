@@ -1,0 +1,28 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs) var(--space-xl);
+  background: var(--color-base-shift-subtle);
+  border-bottom: var(--border-width-thin) solid var(--color-line);
+}
+.header nav {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.title {
+  font-size: var(--text-lg);
+}
+.error {
+  color: var(--color-danger);
+  padding: var(--space-sm);
+}

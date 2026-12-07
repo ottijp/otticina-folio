@@ -1,0 +1,13 @@
+.root {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: calc(-1 * var(--space-2xs));
+  bottom: 0;
+  width: var(--space-xs);
+  cursor: col-resize;
+  touch-action: none;
+}
+.root:focus-visible {
+  outline: var(--border-width-normal) solid var(--color-accent-shift-strong);
+}
