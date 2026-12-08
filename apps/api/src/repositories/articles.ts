@@ -49,12 +49,13 @@ export function createArticleRepository(query: Kysely<DatabaseSchema>) {
           'f.title as feed_title',
         ])
         .limit(limit)
+      // フィード内の記事は一般に新しい順で，その順にIDが付くと仮定する
       statement = statement
         .orderBy(
           (eb) => eb.fn<number>('julianday', [eb.fn.coalesce('a.published_at', 'a.created_at')]),
           'asc',
         )
-        .orderBy('a.id', 'asc')
+        .orderBy('a.id', 'desc')
       if (after !== undefined) {
         // afterに一致する記事を検索
         const cursor = await query
@@ -65,7 +66,7 @@ export function createArticleRepository(query: Kysely<DatabaseSchema>) {
           .where('id', '=', after)
           .executeTakeFirst()
         if (!cursor) return []
-        // afterに一致する記事よりも古いものを検索
+        // afterに一致する記事の次以降を検索
         statement = statement.where((eb) =>
           eb.or([
             eb(
@@ -79,7 +80,7 @@ export function createArticleRepository(query: Kysely<DatabaseSchema>) {
                 '=',
                 cursor.date,
               ),
-              eb(eb.val(after), '<', eb.ref('a.id')),
+              eb(eb.ref('a.id'), '<', eb.val(after)),
             ]),
           ]),
         )

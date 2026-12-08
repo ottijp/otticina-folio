@@ -13,8 +13,8 @@ function seedArticles(db: ReturnType<typeof openDb>) {
     INSERT INTO articles (id, feed_id, external_id, title, published_at, created_at, is_read, read_version) VALUES
       (2, 1, 'b', 'B', '2025-01-01T01:00:00.000Z', '2025-01-01 00:00:00', 1, 1),
       (3, 2, 'c', 'C', NULL, '2025-01-01 23:00:00', 0, 0),
-      (1, 1, 'a', 'A', '2025-01-02T00:00:00.000Z', '2025-01-01 00:00:00', 0, 0),
       (4, 2, 'd', 'D', '2025-01-02T00:00:00.000Z', '2025-01-01 00:00:00', 0, 0);
+      (1, 1, 'a', 'A', '2025-01-02T00:00:00.000Z', '2025-01-01 00:00:00', 0, 0),
   `)
 }
 
@@ -37,8 +37,8 @@ describe('list', () => {
       }
 
       // THEN
-      // 公開日時or更新日時→IDの優先度順で取得できている
-      assert.deepEqual(ids, [2, 3, 1, 4])
+      // 公開日時または登録日時の昇順，同日時はIDの降順で取得できている
+      assert.deepEqual(ids, [2, 3, 4, 1])
       // これ以降は取得するものはない
       assert.deepEqual(await articles.list({ after, unread: false, limit: 1 }), [])
     } finally {
@@ -61,7 +61,7 @@ describe('list', () => {
       // THEN
       assert.deepEqual(
         category.map((article) => article.id),
-        [3, 1, 4],
+        [3, 4, 1],
       )
       assert.deepEqual(
         feed.map((article) => article.id),
