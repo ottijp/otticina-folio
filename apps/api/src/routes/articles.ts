@@ -53,6 +53,23 @@ export default async function articleRoutes(app: FastifyInstance) {
     },
   )
 
+  api.post(
+    '/api/articles/mark-read',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            feedId: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+            categoryId: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+          },
+        },
+      },
+    },
+    async (request) => ({ updated: await articles.markAllRead(request.body) }),
+  )
+
   api.put(
     '/api/articles/read',
     {

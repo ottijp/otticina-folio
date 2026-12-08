@@ -4,6 +4,7 @@ import type { ReadUpdate } from '../../src/repositories/articles.js'
 import { createArticleUseCases } from '../../src/use-cases/articles.js'
 
 test('リポジトリの状態から成功，競合，記事なしを判定する', async (t) => {
+  // GIVEN
   const updates: ReadUpdate[] = [
     { id: 1, isRead: true, version: 0 },
     { id: 2, isRead: false, version: 0 },
@@ -14,9 +15,14 @@ test('リポジトリの状態から成功，競合，記事なしを判定す�
   >(async () => [{ isRead: true, version: 1 }, { isRead: true, version: 2 }, undefined])
   const repository = {
     list: async () => [],
+    markAllRead: async () => [],
     setReadBatch,
   }
+
+  // WHEN
   const useCases = createArticleUseCases(repository)
+
+  // THEN
   assert.deepEqual(await useCases.setReadBatch(updates), [
     { id: 1, status: 'ok', isRead: true, version: 1 },
     { id: 2, status: 'conflict', isRead: true, version: 2 },

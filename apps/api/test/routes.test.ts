@@ -200,6 +200,26 @@ describe('DELETE /api/feeds/:id', () => {
   })
 })
 
+describe('POST /api/articles/mark-read', () => {
+  test('カテゴリの未読記事だけを既読にし，バージョンを更新する', async (t) => {
+    const { app, inject } = await createAuthenticatedApp(t)
+
+    // GIVEN
+    await seedArticlesForFilters(app)
+
+    // WHEN
+    const response = await inject({
+      method: 'POST',
+      url: '/api/articles/mark-read',
+      payload: { categoryId: 1 },
+    })
+
+    // THEN
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(response.json().updated, [{ id: 1, read_version: 1 }])
+  })
+})
+
 describe('GET /api/articles', () => {
   test('記事一覧に複数のフィルタを適用する', async (t) => {
     const { app, inject } = await createAuthenticatedApp(t)

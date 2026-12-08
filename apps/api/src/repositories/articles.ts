@@ -13,6 +13,25 @@ type ReadState = { isRead: boolean; version: number }
 
 export function createArticleRepository(query: Kysely<DatabaseSchema>) {
   return {
+    markAllRead: async ({ feedId, categoryId }: { feedId?: number; categoryId?: number }) => {
+      let statement = query
+        .updateTable('articles')
+        .set((eb) => ({ is_read: 1, read_version: eb('read_version', '+', 1) }))
+        .where('is_read', '=', 0)
+      if (feedId !== undefined) statement = statement.where('feed_id', '=', feedId)
+      if (categoryId !== undefined) {
+        statement = statement.where((eb) =>
+          eb.exists(
+            eb
+              .selectFrom('feed_category_assignments as fc')
+              .select('fc.feed_id')
+              .whereRef('fc.feed_id', '=', 'articles.feed_id')
+              .where('fc.feed_category_id', '=', categoryId),
+          ),
+        )
+      }
+      return statement.returning(['id', 'read_version']).execute()
+    },
     list: async ({ after, feedId, categoryId, unread, limit }: ArticleFilters) => {
       let statement = query
         .selectFrom('articles as a')

@@ -10,6 +10,8 @@ type ReadUpdateResult =
 
 export function createArticleUseCases(repository: ReturnType<typeof createArticleRepository>) {
   return {
+    markAllRead: repository.markAllRead,
+
     list: async (filters: ArticleFilters) => {
       return { items: await repository.list(filters) }
     },

@@ -77,7 +77,32 @@ describe('list', () => {
   })
 })
 
+describe('markAllRead', () => {
+  test('カテゴリ内の未読記事だけを更新し，既読記事のバージョンを維持する', async () => {
+    const db = openDb(':memory:')
+    try {
+      // GIVEN
+      seedArticles(db)
+      const articles = createArticleRepository(createQuery(db))
+
+      // WHEN / THEN
+      assert.deepEqual(await articles.markAllRead({ categoryId: 2 }), [{ id: 1, read_version: 1 }])
+      assert.deepEqual(await articles.markAllRead({ categoryId: 2 }), [])
+      assert.deepEqual(
+        db.prepare('SELECT id, is_read, read_version FROM articles ORDER BY id').all(),
+        [
+          { id: 1, is_read: 1, read_version: 1 },
+          { id: 2, is_read: 1, read_version: 1 },
+          { id: 3, is_read: 0, read_version: 0 },
+          { id: 4, is_read: 0, read_version: 0 },
+        ],
+      )
+    } finally {
+      db.close()
+    }
+  })
 })
+
 describe('setReadBatch', () => {
   test('再送，競合，不存在を扱い，最新バージョンで更新できる', async () => {
     // GIVEN
