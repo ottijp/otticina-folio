@@ -8,7 +8,7 @@ type ArticleFilters = {
   limit: number
   feedId: string
   categoryId: string
-  before?: number
+  after?: number
 }
 
 export function createApiClient(onUnauthorized: () => void = () => {}) {
@@ -81,13 +81,11 @@ export function createApiClient(onUnauthorized: () => void = () => {}) {
     removeFeed(id: number) {
       return request(`/api/feeds/${id}`, { method: 'DELETE' })
     },
-    listArticles({ limit, feedId, categoryId, before }: ArticleFilters) {
+    listArticles({ limit, feedId, categoryId, after }: ArticleFilters) {
       const query = new URLSearchParams({ limit: String(limit), unread: 'true' })
-      const allArticles = !feedId && !categoryId
-      if (allArticles) query.set('order', 'asc')
       if (feedId) query.set('feedId', feedId)
       if (categoryId) query.set('categoryId', categoryId)
-      if (before) query.set(allArticles ? 'after' : 'before', String(before))
+      if (after !== undefined) query.set('after', String(after))
       return request<Page>(`/api/articles?${query}`)
     },
     async updateRead(update: ReadUpdate) {

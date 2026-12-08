@@ -28,8 +28,9 @@ export default async function articleRoutes(app: FastifyInstance) {
         querystring: {
           type: 'object',
           properties: {
-            before: { type: 'string', pattern: '^\\d+$' },
+            after: { type: 'string', pattern: '^\\d+$' },
             feedId: { type: 'string', pattern: '^\\d+$' },
+            categoryId: { type: 'string', pattern: '^\\d+$' },
             unread: { type: 'string', enum: ['true', 'false'] },
             limit: { type: 'string', pattern: '^\\d+$' },
           },
@@ -37,14 +38,15 @@ export default async function articleRoutes(app: FastifyInstance) {
       },
     },
     async (request) => {
-      const { before, feedId, unread, limit } = request.query
+      const { after, feedId, categoryId, unread, limit } = request.query
       const maxItems = limit === undefined ? 50 : Number(limit)
       if (!Number.isSafeInteger(maxItems) || maxItems < 1 || 500 < maxItems) {
         throw app.httpErrors.badRequest()
       }
       return articles.list({
-        before: before === undefined ? undefined : Number(before),
+        after: after === undefined ? undefined : Number(after),
         feedId: feedId === undefined ? undefined : Number(feedId),
+        categoryId: categoryId === undefined ? undefined : Number(categoryId),
         unread: unread === 'true',
         limit: maxItems,
       })

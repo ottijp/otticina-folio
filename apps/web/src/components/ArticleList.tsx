@@ -14,7 +14,7 @@ type Props = {
   setSelected: (article: Article) => void
   changeRead: (article: Article, isRead: boolean) => void
   next: number | null
-  loadMore: (before: number) => void
+  loadMore: (after: number) => void
 }
 
 function excerpt(content: string) {

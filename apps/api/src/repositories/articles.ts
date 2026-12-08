@@ -1,13 +1,19 @@
 import type { Kysely } from 'kysely'
 import type { DatabaseSchema } from '#app/query.js'
 
-export type ArticleFilters = { before?: number; feedId?: number; unread: boolean; limit: number }
+export type ArticleFilters = {
+  after?: number
+  feedId?: number
+  categoryId?: number
+  unread: boolean
+  limit: number
+}
 export type ReadUpdate = { id: number; isRead: boolean; version: number }
 type ReadState = { isRead: boolean; version: number }
 
 export function createArticleRepository(query: Kysely<DatabaseSchema>) {
   return {
-    list: async ({ before, feedId, unread, limit }: ArticleFilters) => {
+    list: async ({ after, feedId, categoryId, unread, limit }: ArticleFilters) => {
       let statement = query
         .selectFrom('articles as a')
         .innerJoin('feeds as f', 'f.id', 'a.feed_id')
@@ -23,10 +29,54 @@ export function createArticleRepository(query: Kysely<DatabaseSchema>) {
           'a.read_version',
           'f.title as feed_title',
         ])
-        .orderBy('a.id', 'desc')
         .limit(limit)
-      if (before !== undefined) statement = statement.where('a.id', '<', before)
+      statement = statement
+        .orderBy(
+          (eb) => eb.fn<number>('julianday', [eb.fn.coalesce('a.published_at', 'a.created_at')]),
+          'asc',
+        )
+        .orderBy('a.id', 'asc')
+      if (after !== undefined) {
+        // afterに一致する記事を検索
+        const cursor = await query
+          .selectFrom('articles')
+          .select((eb) =>
+            eb.fn<number>('julianday', [eb.fn.coalesce('published_at', 'created_at')]).as('date'),
+          )
+          .where('id', '=', after)
+          .executeTakeFirst()
+        if (!cursor) return []
+        // afterに一致する記事よりも古いものを検索
+        statement = statement.where((eb) =>
+          eb.or([
+            eb(
+              eb.val(cursor.date),
+              '<',
+              eb.fn<number>('julianday', [eb.fn.coalesce('a.published_at', 'a.created_at')]),
+            ),
+            eb.and([
+              eb(
+                eb.fn<number>('julianday', [eb.fn.coalesce('a.published_at', 'a.created_at')]),
+                '=',
+                cursor.date,
+              ),
+              eb(eb.val(after), '<', eb.ref('a.id')),
+            ]),
+          ]),
+        )
+      }
       if (feedId !== undefined) statement = statement.where('a.feed_id', '=', feedId)
+      if (categoryId !== undefined) {
+        statement = statement.where((eb) =>
+          eb.exists(
+            eb
+              .selectFrom('feed_category_assignments as fc')
+              .select('fc.feed_id')
+              .whereRef('fc.feed_id', '=', 'a.feed_id')
+              .where('fc.feed_category_id', '=', categoryId),
+          ),
+        )
+      }
       if (unread) statement = statement.where('a.is_read', '=', 0)
       const rows = await statement.execute()
       return rows.map((article) => ({ ...article, is_read: Boolean(article.is_read) }))

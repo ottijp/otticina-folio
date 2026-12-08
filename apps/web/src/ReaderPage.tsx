@@ -77,7 +77,7 @@ export function ReaderPage({ api }: { api: ReturnType<typeof createApiClient> })
                   : 'All'
             }
             {...{ articles, setSelected, changeRead, next }}
-            loadMore={(before) => loadArticles(before).catch((e) => setError(e.message))}
+            loadMore={(after) => loadArticles(after).catch((e) => setError(e.message))}
           />
           <ResizeHandle
             label="Width of article list"

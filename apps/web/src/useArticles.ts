@@ -23,7 +23,7 @@ export function useArticles(
   const pendingReadUpdates = useRef(new Set<number | symbol>())
   const [readUpdatesPending, setReadUpdatesPending] = useState(false)
   const loadArticles = useCallback(
-    async (before?: number) => {
+    async (after?: number) => {
       if (
         currentScope.current.feedId !== feedId ||
         currentScope.current.categoryId !== categoryId
@@ -35,7 +35,7 @@ export function useArticles(
         limit: pageSize,
         feedId,
         categoryId,
-        before,
+        after,
       })
       if (
         request !== requestId.current ||
@@ -44,7 +44,7 @@ export function useArticles(
       ) {
         return
       }
-      setArticles((old) => (before ? [...old, ...page.items] : page.items))
+      setArticles((old) => (after !== undefined ? [...old, ...page.items] : page.items))
       setNext(page.items.length === pageSize ? (page.items.at(-1)?.id ?? null) : null)
     },
     [api, feedId, categoryId],

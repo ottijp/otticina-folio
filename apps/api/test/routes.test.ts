@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createApp } from '../src/app.js'
+import type { createApp } from '../src/app.js'
 import type { Db } from '../src/db.js'
 import { createFeedRepository } from '../src/repositories/feeds.js'
 import { createArticleRepository } from '../src/repositories/articles.js'
@@ -8,8 +8,10 @@ import { createAuthenticatedApp } from './test-app.js'
 
 async function seedArticlesForFilters(app: ReturnType<typeof createApp>) {
   const feeds = createFeedRepository(app.kysely)
-  await feeds.add('https://example.com/one')
-  await feeds.add('https://example.com/two')
+  await feeds.importSubscriptions([
+    { url: 'https://example.com/one', title: 'One', category: 'First' },
+    { url: 'https://example.com/two', title: 'Two', category: 'Second' },
+  ])
   await feeds.saveFetchedFeed(
     1,
     {
@@ -206,17 +208,17 @@ describe('GET /api/articles', () => {
     await seedArticlesForFilters(app)
 
     // WHEN
-    // フィード，記事ID，未読状態で絞り込む
+    // カテゴリ，フィード，カーソル，未読状態で絞り込む
     const filtered = await inject({
       method: 'GET',
-      url: '/api/articles?before=3&feedId=1&unread=true',
+      url: '/api/articles?after=1&feedId=2&categoryId=2&unread=true',
     })
 
     // THEN
     assert.equal(filtered.statusCode, 200)
     assert.deepEqual(
       filtered.json().items.map((article: { id: number }) => article.id),
-      [1],
+      [3],
     )
   })
 
@@ -232,7 +234,7 @@ describe('GET /api/articles', () => {
     // THEN
     assert.deepEqual(
       all.json().items.map((article: { id: number }) => article.id),
-      [3, 2, 1],
+      [1, 2, 3],
     )
     assert.deepEqual(
       all.json().items.map((article: { is_read: boolean }) => article.is_read),
@@ -270,11 +272,11 @@ describe('GET /api/articles', () => {
     assert.equal(response.statusCode, 200)
     const items = response.json().items
     assert.equal(items.length, 500)
-    assert.equal(items[0].id, 503)
-    assert.equal(items.at(-1).id, 4)
+    assert.equal(items[0].id, 1)
+    assert.equal(items.at(-1).id, 500)
   })
 
-  test('カーソルより前の記事を返す', async (t) => {
+  test('カーソルより後の記事を返す', async (t) => {
     const { db, app, inject } = await createAuthenticatedApp(t)
 
     // GIVEN
@@ -282,13 +284,13 @@ describe('GET /api/articles', () => {
     insertArticlesForPagination(db)
 
     // WHEN
-    const response = await inject({ method: 'GET', url: '/api/articles?limit=500&before=4' })
+    const response = await inject({ method: 'GET', url: '/api/articles?limit=500&after=500' })
 
     // THEN
     assert.equal(response.statusCode, 200)
     assert.deepEqual(
       response.json().items.map((item: { id: number }) => item.id),
-      [3, 2, 1],
+      [501, 502, 503],
     )
   })
 
