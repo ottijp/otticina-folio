@@ -80,28 +80,32 @@ test('フィードは最大10件まで並列に取得し，完了すると次を
   assert.equal(active, 0)
 })
 
-test('終了要求後は未着手のフィードを開始せず，実行中処理の完了を待つ', { timeout: 2000 }, async () => {
-  const controller = new AbortController()
-  const feeds = Array.from({ length: 20 }, (_, index) => ({
-    id: index + 1,
-    url: `https://example.com/${index}`,
-  }))
-  const processed: number[] = []
-  let completed = 0
-  const refresh = {
-    listFeeds: async () => feeds,
-    refresh: async (feed: { id: number; url: string }) => {
-      processed.push(feed.id)
-      // 10件更新が完了した段階でabortする（便宜的にユースケースからabortする）
-      if (processed.length === 10) controller.abort()
-      completed++
-    },
-  }
-  await runFeedWorker(refresh, 60_000, controller.signal, {
-    error: (error) => {
-      throw error
-    },
-  })
-  assert.deepEqual(processed, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-  assert.equal(completed, 10)
-})
+test(
+  '終了要求後は未着手のフィードを開始せず，実行中処理の完了を待つ',
+  { timeout: 2000 },
+  async () => {
+    const controller = new AbortController()
+    const feeds = Array.from({ length: 20 }, (_, index) => ({
+      id: index + 1,
+      url: `https://example.com/${index}`,
+    }))
+    const processed: number[] = []
+    let completed = 0
+    const refresh = {
+      listFeeds: async () => feeds,
+      refresh: async (feed: { id: number; url: string }) => {
+        processed.push(feed.id)
+        // 10件更新が完了した段階でabortする（便宜的にユースケースからabortする）
+        if (processed.length === 10) controller.abort()
+        completed++
+      },
+    }
+    await runFeedWorker(refresh, 60_000, controller.signal, {
+      error: (error) => {
+        throw error
+      },
+    })
+    assert.deepEqual(processed, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    assert.equal(completed, 10)
+  },
+)
