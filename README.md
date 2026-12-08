@@ -1,15 +1,15 @@
 # Otticina Folio
 
-* RSS reader
-* Read later
-* Bookmark
+- RSS reader
+- Read later
+- Bookmark
 
 ## Directory structure
 
 This repository uses npm workspace.
 
-* `apps/api`: API, worker, OPML importer
-* `apps/web`: Web app
+- `apps/api`: API, worker, OPML importer
+- `apps/web`: Web app
 
 ## Dev
 
