@@ -16,6 +16,21 @@ export function createFeedRepository(query: Kysely<DatabaseSchema>) {
         .selectFrom('feeds as f')
         .selectAll('f')
         .select((eb) =>
+          eb
+            .selectFrom('articles as a')
+            .select((sub) => sub.fn.count<number>('a.id').as('count'))
+            .whereRef('a.feed_id', '=', 'f.id')
+            .as('article_count'),
+        )
+        .select((eb) =>
+          eb
+            .selectFrom('articles as a')
+            .select((sub) => sub.fn.count<number>('a.id').as('count'))
+            .whereRef('a.feed_id', '=', 'f.id')
+            .where('a.is_read', '=', 0)
+            .as('unread_count'),
+        )
+        .select((eb) =>
           eb.fn
             .coalesce(
               eb
@@ -31,7 +46,7 @@ export function createFeedRepository(query: Kysely<DatabaseSchema>) {
         .orderBy('f.title')
         .orderBy('f.id')
         .execute()
-      const feeds = rows.map(({ category_ids, ...feed }) => {
+      const feeds = rows.map(({ category_ids, article_count, unread_count, ...feed }) => {
         const categoryIds: unknown = JSON.parse(category_ids)
         if (
           !Array.isArray(categoryIds) ||
@@ -39,7 +54,12 @@ export function createFeedRepository(query: Kysely<DatabaseSchema>) {
         ) {
           throw new Error('Invalid feed category IDs')
         }
-        return { ...feed, categoryIds }
+        return {
+          ...feed,
+          categoryIds,
+          articleCount: Number(article_count),
+          unreadCount: Number(unread_count),
+        }
       })
       return { categories, feeds }
     })

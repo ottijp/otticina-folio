@@ -58,6 +58,8 @@ describe('list', () => {
         (1, 'https://example.com/feed', 'Example'),
         (2, 'https://example.com/other', 'Other');
       INSERT INTO feed_category_assignments (feed_id, feed_category_id) VALUES (1, 1), (1, 2);
+      INSERT INTO articles (feed_id, external_id, title) VALUES (1, 'article-1', 'Article');
+      INSERT INTO articles (feed_id, external_id, title, is_read) VALUES (1, 'article-2', 'Read', 1);
     `)
       // WHEN
       const result = await feeds.list()
@@ -74,6 +76,14 @@ describe('list', () => {
           { title: 'Example', categoryIds: [1, 2] },
           { title: 'Other', categoryIds: [] },
         ],
+      )
+      assert.deepEqual(
+        result.feeds.map(({ articleCount }) => articleCount),
+        [2, 0],
+      )
+      assert.deepEqual(
+        result.feeds.map(({ unreadCount }) => unreadCount),
+        [1, 0],
       )
     } finally {
       db.close()
