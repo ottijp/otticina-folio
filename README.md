@@ -62,3 +62,13 @@ DB migration is done automatically on app startup.
 ```sh
 DB_PATH='/path/to/db/folio.sqlite' npm run start:import -- /path/to/opml/feedly.opml
 ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+## Third-party notices
+
+- [spdx-exceptions 2.5.0](https://www.npmjs.com/package/spdx-exceptions/v/2.5.0)
+  - Copyright © 2010–2015 Linux Foundation and its Contributors.
+  - Licensed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/).
